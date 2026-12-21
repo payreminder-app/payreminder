@@ -1,6 +1,7 @@
-
-let currentRating = 0;
-const FORM_ENDPOINT = 'https://formsubmit.co';
+ let currentRating = 0;
+const MY_USER = 'payreminder.team';
+const MY_HOST = 'proton.me';
+const FORM_ENDPOINT = 'https://formsubmit.co' + MY_USER + '@' + MY_HOST;
 
 function sendToEmail(payload) {
   fetch(FORM_ENDPOINT, {
