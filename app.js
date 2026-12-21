@@ -1,4 +1,14 @@
+
 let currentRating = 0;
+const FORM_ENDPOINT = 'https://formsubmit.co';
+
+function sendToEmail(payload) {
+  fetch(FORM_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify(payload)
+  }).catch(() => {});
+}
 
 document.getElementById('regBtn').addEventListener('click', () => {
   const email = document.getElementById('bizEmail').value.trim();
@@ -6,6 +16,11 @@ document.getElementById('regBtn').addEventListener('click', () => {
     alert('Please enter a valid business email address.');
     return;
   }
+  sendToEmail({
+    _subject: 'New Business Trial Signup - PayReminder',
+    Business_Email: email,
+    Plan: '1st Month Free Trial'
+  });
   alert('Thank you! Your business (' + email + ') is registered for your 1st Month Free trial with anti-spam safeguards.');
   document.getElementById('bizEmail').value = '';
 });
@@ -14,8 +29,7 @@ document.querySelectorAll('.star').forEach((star) => {
   star.addEventListener('click', () => {
     currentRating = Number(star.getAttribute('data-star'));
     document.querySelectorAll('.star').forEach((el, i) => {
-      el.classList.toggle('text-yellow-400', i < currentRating);
-      el.classList.toggle('text-gray-300', i >= currentRating);
+      el.classList.toggle('active', i < currentRating);
     });
   });
 });
@@ -24,23 +38,25 @@ document.getElementById('submitReviewBtn').addEventListener('click', () => {
   const text = document.getElementById('feedbackText').value.trim();
   if (currentRating === 0) { alert('Please select 1 to 5 stars first.'); return; }
   if (!text) { alert('Please write a brief comment.'); return; }
+  sendToEmail({
+    _subject: 'New Star Review (' + currentRating + '/5) - PayReminder',
+    Stars: currentRating + ' / 5',
+    Comment: text
+  });
   const list = document.getElementById('reviewsList');
-  list.classList.remove('hidden');
+  list.style.display = 'block';
   const item = document.createElement('div');
-  item.className = 'bg-white p-3 rounded-lg border border-gray-200 text-sm';
+  item.className = 'review-item';
   item.textContent = '★'.repeat(currentRating) + '☆'.repeat(5 - currentRating) + ' — ' + text;
   list.appendChild(item);
   document.getElementById('feedbackText').value = '';
   currentRating = 0;
-  document.querySelectorAll('.star').forEach((el) => {
-    el.classList.remove('text-yellow-400');
-    el.classList.add('text-gray-300');
-  });
+  document.querySelectorAll('.star').forEach((el) => el.classList.remove('active'));
 });
 
 const chatBox = document.getElementById('chatBox');
-document.getElementById('openChatBtn').addEventListener('click', () => chatBox.classList.toggle('hidden'));
-document.getElementById('closeChatBtn').addEventListener('click', () => chatBox.classList.add('hidden'));
+document.getElementById('openChatBtn').addEventListener('click', () => chatBox.classList.toggle('open'));
+document.getElementById('closeChatBtn').addEventListener('click', () => chatBox.classList.remove('open'));
 
 function sendChat(customMsg) {
   const input = document.getElementById('chatInput');
@@ -48,13 +64,13 @@ function sendChat(customMsg) {
   if (!msg) return;
   const box = document.getElementById('chatMessages');
   const userDiv = document.createElement('div');
-  userDiv.className = 'bg-blue-600 text-white p-2.5 rounded-xl ml-8 text-right';
+  userDiv.className = 'msg-user';
   userDiv.textContent = msg;
   box.appendChild(userDiv);
   input.value = '';
 
   const lower = msg.toLowerCase();
-  let reply = 'Thank you for asking! PayReminder offers 1 month free (1 trial per verified small business) followed by free Mon–Fri access. Note: We do not provide financial or legal advice.';
+  let reply = 'Thank you for reaching out 24/7! PayReminder offers 1 month free (1 trial per verified small business) followed by free Mon–Fri access. Note: We do not provide financial or legal advice.';
   if (lower.includes('free') || lower.includes('month')) {
     reply = 'Your first 30 days are 100% free (one trial per business with fair-use safeguards). After that, Monday–Friday access remains free while we grow!';
   } else if (lower.includes('client') || lower.includes('pay')) {
@@ -65,7 +81,7 @@ function sendChat(customMsg) {
 
   setTimeout(() => {
     const botDiv = document.createElement('div');
-    botDiv.className = 'bg-white border border-gray-200 p-2.5 rounded-xl text-gray-700 mr-6';
+    botDiv.className = 'msg-bot';
     botDiv.textContent = reply;
     box.appendChild(botDiv);
     box.scrollTop = box.scrollHeight;
