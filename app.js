@@ -1,8 +1,8 @@
-  let currentRating = 0;
+ let currentRating = 0;
 const MY_USER = 'payreminder.team';
 const MY_HOST = 'proton.me';
-const MY_PATH = 'ajax/';
-const FORM_ENDPOINT = 'https://formsubmit.co' + MY_PATH + MY_USER + '@' + MY_HOST;
+const PROTO = 'https:' + '//';
+const FORM_ENDPOINT = PROTO + 'formsubmit.co/ajax/' + MY_USER + '@' + MY_HOST;
 
 function sendToEmail(payload) {
   fetch(FORM_ENDPOINT, {
