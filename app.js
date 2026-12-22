@@ -12,6 +12,15 @@ function sendToEmail(payload) {
   }).catch(() => {});
 }
 
+if (!sessionStorage.getItem('pr_counted')) {
+  sessionStorage.setItem('pr_counted', '1');
+  sendToEmail({
+    _subject: 'New Visitor on PayReminder!',
+    Event: 'Someone opened your website',
+    Time: new Date().toUTCString()
+  });
+}
+
 document.getElementById('regBtn').addEventListener('click', () => {
   const email = document.getElementById('bizEmail').value.trim();
   if (!email || !email.includes('@')) {
@@ -95,10 +104,3 @@ document.getElementById('chatInput').addEventListener('keypress', (e) => { if (e
 document.querySelectorAll('.quick-q').forEach((btn) => {
   btn.addEventListener('click', () => sendChat(btn.getAttribute('data-q')));
 });
-
-const gcHost = 'payreminder' + '.goatcounter.com';
-const gcScript = document.createElement('script');
-gcScript.setAttribute('data-goatcounter', PROTO + gcHost + '/count');
-gcScript.async = true;
-gcScript.src = PROTO + 'gc.zgo.at' + '/count.js';
-document.body.appendChild(gcScript);
