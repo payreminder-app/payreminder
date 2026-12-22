@@ -12,15 +12,6 @@ function sendToEmail(payload) {
   }).catch(() => {});
 }
 
-if (!sessionStorage.getItem('pr_counted')) {
-  sessionStorage.setItem('pr_counted', '1');
-  sendToEmail({
-    _subject: 'New Visitor on PayReminder!',
-    Event: 'Someone opened your website',
-    Time: new Date().toUTCString()
-  });
-}
-
 document.getElementById('regBtn').addEventListener('click', () => {
   const email = document.getElementById('bizEmail').value.trim();
   if (!email || !email.includes('@')) {
@@ -104,3 +95,55 @@ document.getElementById('chatInput').addEventListener('keypress', (e) => { if (e
 document.querySelectorAll('.quick-q').forEach((btn) => {
   btn.addEventListener('click', () => sendChat(btn.getAttribute('data-q')));
 });
+
+function updateInstallmentDemo(stage) {
+  const biz = document.getElementById('demoBiz').value.trim() || 'Your Business';
+  const client = document.getElementById('demoClient').value.trim() || 'Valued Client';
+  const total = Number(document.getElementById('demoAmount').value) || 0;
+  const paid = Number(document.getElementById('demoPaidSoFar').value) || 0;
+  const nextPart = Number(document.getElementById('demoNextInstallment').value) || 0;
+  const remaining = Math.max(0, total - paid);
+
+  const summary = document.getElementById('balanceSummary');
+  const box = document.getElementById('invoicePreviewBox');
+  if (!box || !summary) return;
+
+  summary.textContent = 'Total Invoice: $' + total + '  |  Paid: $' + paid + '  |  Remaining Balance: $' + remaining + '  |  Auto-Schedule: Every 2 Weeks';
+
+  if (stage === 'closed' || remaining === 0) {
+    box.style.borderLeftColor = '#059669';
+    box.textContent = 'Subject: Thank you! Your invoice ($' + total + ') is Paid in Full & Closed\n\nHi ' + client + ',\n\nThank you so much for your final payment to ' + biz + '! Your total invoice of $' + total + ' is now completely paid in full and your account balance is $0.\n\nWe truly appreciate your trust and partnership!\nWarm regards,\n' + biz + ' (via PayReminder)';
+    return;
+  }
+
+  if (stage === 'final') {
+    box.style.borderLeftColor = '#0284c7';
+    box.textContent = 'Subject: Friendly Final Balance Check-In from ' + biz + ' ($' + remaining + ' remaining)\n\nHi ' + client + ',\n\nThank you again for your previous payments toward your $' + total + ' invoice! Just a polite note that your remaining balance is now $' + remaining + '.\n\nWhenever convenient for you to wrap up this final balance, please let us know—we are always happy to help.\n\nWarm regards,\n' + biz + ' (Polite Reminder Service)';
+    return;
+  }
+
+  box.style.borderLeftColor = '#0d9488';
+  box.textContent = 'Subject: Thank you for your $' + paid + ' payment — Next polite check-in in 2 weeks\n\nHi ' + client + ',\n\nThank you so much for your partial payment of $' + paid + ' toward your $' + total + ' invoice with ' + biz + '! Your updated remaining balance is $' + remaining + '.\n\nNo rush today—as a courtesy, we will send a friendly reminder in 2 weeks regarding your next suggested payment of $' + Math.min(nextPart, remaining) + '.\n\nThank you for your business!\nWarm regards,\n' + biz + ' (Polite Reminder Service)';
+}
+
+if (document.getElementById('invoicePreviewBox')) {
+  updateInstallmentDemo('partial');
+  ['demoBiz', 'demoClient', 'demoAmount', 'demoPaidSoFar', 'demoNextInstallment'].forEach((id) => {
+    document.getElementById(id).addEventListener('input', () => updateInstallmentDemo('partial'));
+  });
+  document.getElementById('btnStep1').addEventListener('click', () => updateInstallmentDemo('partial'));
+  document.getElementById('btnStep2').addEventListener('click', () => updateInstallmentDemo('final'));
+  document.getElementById('btnStep3').addEventListener('click', () => updateInstallmentDemo('closed'));
+  document.getElementById('btnQueueAuto').addEventListener('click', () => {
+    const clientEmail = document.getElementById('demoClientEmail').value.trim();
+    const summaryText = document.getElementById('balanceSummary').textContent;
+    const msg = document.getElementById('invoicePreviewBox').textContent;
+    sendToEmail({
+      _subject: '24/7 Installment Sequence Scheduled - PayReminder',
+      Client_Email: clientEmail,
+      Plan_Details: summaryText,
+      Current_Notice: msg
+    });
+    alert('2-Week Polite Installment Sequence scheduled 24/7!');
+  });
+}
