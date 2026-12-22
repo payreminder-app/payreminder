@@ -95,3 +95,9 @@ document.getElementById('chatInput').addEventListener('keypress', (e) => { if (e
 document.querySelectorAll('.quick-q').forEach((btn) => {
   btn.addEventListener('click', () => sendChat(btn.getAttribute('data-q')));
 });
+
+const gcScript = document.createElement('script');
+gcScript.setAttribute('data-goatcounter', PROTO + 'https://goatcounter.com' + '/count');
+gcScript.async = true;
+gcScript.src = PROTO + 'gc.zgo.at' + '/count.js';
+document.body.appendChild(gcScript);
